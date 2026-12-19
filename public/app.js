@@ -108,6 +108,13 @@ async function createBoard({ title, description }) {
   return data;
 }
 
+// 보드 지우기. 보드 주인만 지울 수 있다(DB 규칙). 보드의 카드도 함께 지워진다
+async function deleteBoard(id) {
+  const { data, error } = await db.from("boards").delete().eq("id", id).select("id");
+  if (error) fail(error, "보드를 지우지 못했습니다");
+  if (data.length === 0) throw new Error("보드 주인만 지울 수 있습니다");
+}
+
 // 없는 보드면 null
 async function getBoard(id) {
   if (!UUID.test(id)) return null;

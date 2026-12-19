@@ -66,12 +66,31 @@
       open.href = "board.html?id=" + board.id;
       const copy = el("button", "btn btn-sm", "링크 복사");
       copy.addEventListener("click", () => copyText(boardLink(board.id)));
-      row.append(open, copy);
+      const del = el("button", "btn btn-sm btn-del", "삭제");
+      del.setAttribute("aria-label", "「" + board.title + "」 보드 삭제");
+      del.addEventListener("click", () => removeBoard(board, item, del));
+      row.append(open, copy, del);
       item.append(row);
 
       atTop ? list.prepend(item) : list.append(item);
       noBoards.hidden = true;
       updateCount();
+    }
+
+    async function removeBoard(board, item, button) {
+      const cards = board.card_count ? " 보드 안의 카드 " + board.card_count + "장도 함께 지워집니다." : "";
+      if (!confirm("「" + board.title + "」 보드를 지울까요?" + cards + " 되돌릴 수 없습니다.")) return;
+      button.disabled = true;
+      try {
+        await deleteBoard(board.id);
+      } catch (err) {
+        button.disabled = false;
+        return toast(err.message);
+      }
+      item.remove();
+      updateCount();
+      noBoards.hidden = list.querySelectorAll(".board-item").length > 0;
+      toast("보드를 지웠습니다");
     }
 
     function updateCount() {

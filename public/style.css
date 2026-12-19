@@ -333,6 +333,8 @@ textarea.input { height: auto; min-height: 128px; padding: 12px 14px; line-heigh
 .board-meta { font-size: 13px; color: var(--ink-3); }
 .board-item .row { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
 .board-item .row .btn { flex: 1; }
+.board-item .row .btn-del { flex: none; color: var(--danger); }
+.board-item .row .btn-del:hover { border-color: var(--danger); background: rgba(217, 45, 58, 0.08); }
 .board-list .skeleton { height: 210px; }
 
 /* ---------- 첫 화면 ---------- */
