@@ -15,7 +15,7 @@
   <header class="topbar-wrap">
     <div class="wrap topbar">
       <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span>모아보드</a>
-      <a class="btn btn-sm" href="login.html">로그인</a>
+      <a id="account-link" class="btn btn-sm" href="login.html">로그인</a>
     </div>
   </header>
 
@@ -94,5 +94,15 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
   <script src="app.js"></script>
+  <script>
+    // 로그인한 사람에게는 오른쪽 위 버튼을 「내 보드」로 보여 준다
+    function showAccount(user) {
+      const link = document.getElementById("account-link");
+      link.textContent = user ? "내 보드" : "로그인";
+      link.href = user ? "dashboard.html" : "login.html";
+    }
+    currentUser().then(showAccount);
+    db.auth.onAuthStateChange((event, session) => showAccount(session?.user || null));
+  </script>
 </body>
 </html>

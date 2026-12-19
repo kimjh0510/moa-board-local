@@ -162,14 +162,8 @@
       node.addEventListener("animationend", () => node.classList.remove("is-new"), { once: true });
       node.addEventListener("click", () => openCard(card));
       node.addEventListener("keydown", e => { if (e.key === "Enter") openCard(card); });
-
-      if (isOwner) {
-        const del = el("button", "card-del");
-        del.innerHTML = ICON.trash;
-        del.setAttribute("aria-label", "카드 지우기");
-        del.addEventListener("click", e => { e.stopPropagation(); confirmDelete(card); });
-        node.querySelector(".card-head").append(del);
-      }
+      node.card = card;
+      if (isOwner) addDeleteButton(node);
 
       if (atTop) {
         cardNodes.unshift(node);
@@ -180,6 +174,26 @@
         shortestColumn().append(node);
       }
       updateCount();
+    }
+
+    function addDeleteButton(node) {
+      const del = el("button", "card-del");
+      del.innerHTML = ICON.trash;
+      del.setAttribute("aria-label", "카드 지우기");
+      del.addEventListener("click", e => { e.stopPropagation(); confirmDelete(node.card); });
+      node.querySelector(".card-head").append(del);
+    }
+
+    // 주인인지가 바뀌면(이 화면을 연 뒤 로그인·로그아웃) 「내 보드」 표시와 휴지통 버튼을 맞춘다
+    function setOwner(owner) {
+      if (owner === isOwner) return;
+      isOwner = owner;
+      document.getElementById("owner-badge").hidden = !isOwner;
+      cardNodes.forEach(node => {
+        const del = node.querySelector(".card-del");
+        if (isOwner && !del) addDeleteButton(node);
+        if (!isOwner && del) del.remove();
+      });
     }
 
     function removeCard(id) {
@@ -349,6 +363,12 @@
         onDelete: id => removeCard(id),
         onStatus: setLive,
       });
+
+      // 이 화면을 연 뒤 (다른 탭 등에서) 로그인·로그아웃하면 주인 표시를 다시 맞춘다
+      db.auth.onAuthStateChange((event, session) => setOwner(session?.user?.id === board.owner));
+      const recheckOwner = async () => setOwner((await currentUser())?.id === board.owner);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) recheckOwner(); });
+      window.addEventListener("pageshow", e => { if (e.persisted) recheckOwner(); }); // 뒤로 가기로 돌아온 화면
     }
 
     init();
