@@ -1,0 +1,9 @@
+// Cloudflare Workers 배포 설정
+// public/ 폴더의 HTML·CSS·JS만 정적 파일로 올린다(서버 코드 없음).
+{
+  "name": "moa-board",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./public"
+  }
+}

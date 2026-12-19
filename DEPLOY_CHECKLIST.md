@@ -40,48 +40,87 @@
   - Aside로 자동 점검: 가입 → 보드 만들기 → 카드 붙이기까지 동작, 콘솔 오류 0개, 글꼴·CSS 적용, 없는 파일 요청(404) 0건. 점검용 데이터는 끝나고 지움
 - [x] 파일 경로가 모두 상대 경로이고, 비밀 값(비밀번호, 키)이 코드에 없다
 - [x] 바뀐 파일(체크리스트 등)을 커밋한다
-- [ ] `main`에 push하고, GitHub 웹에서 올라간 것을 확인한다
+- [x] `main`에 push하고, GitHub 웹에서 올라간 것을 확인한다 (커밋 `87a44e7`, 레포는 공개(public))
 
 ## 2단계 — Cloudflare Workers로 사이트 올리기(화면 공유)
 
-- [ ] 배포 설정 파일 `wrangler.jsonc` 만들기(이름 `moa-board`, 정적 파일 폴더 지정)
-- [ ] 사이트에 올리지 않을 파일(`.git`, 문서, 설정 파일)을 빼는 설정
-- [ ] `wrangler deploy`로 첫 배포 → `https://moa-board.<내 서브도메인>.workers.dev` 주소 받기
-- [ ] `[사용자]` (처음 한 번) workers.dev **서브도메인 이름 정하기** — 물어보면 원하는 이름을 알려 주세요
-- [ ] 배포 주소를 PC와 휴대폰에서 열어 보기, 디자인이 깨지지 않았는지 확인
-- [ ] 설정 파일 커밋 → push
+- [x] 배포 설정 파일 `wrangler.jsonc` 만들기(이름 `moa-board`, 정적 파일 폴더 `./public`)
+- [x] 사이트에 올리지 않을 파일 빼기 — 사이트 파일 6개(`index`·`login`·`dashboard`·`board`.html, `app.js`, `style.css`)를 **`public/` 폴더로 옮겨** 그 폴더만 올림
+  - 처음엔 `.assetsignore`로 빼려 했는데, Windows에서 `.git` 폴더 속 파일이 걸러지는지 확실하지 않아서 폴더를 나누는 방식으로 바꿈
+  - 미리 점검(`wrangler deploy --dry-run`): 정확히 6개 파일만 올라감
+- [x] `[사용자]` (처음 한 번) workers.dev **서브도메인 이름 정하기** → `jennycomst-49b.workers.dev`
+  - 처음 배포 때 Wrangler가 `moa-board`로 자동 등록하려다 실패(이미 쓰는 이름) → Cloudflare **Workers & Pages** 화면 오른쪽 「Account details → Subdomain」에서 등록
+- [x] `wrangler deploy`로 첫 배포 → **https://moa-board.jennycomst-49b.workers.dev**
+  - 새 서브도메인은 보안 인증서(HTTPS) 준비에 1~2분 걸려요(그동안은 접속 오류)
+- [x] 배포 주소 확인(PC, Aside)
+  - 사이트 파일 6개만 열리고, 문서·설정·`.git` 파일은 모두 404
+  - `login.html` → `/login`처럼 `.html` 없는 주소로 자동 이동(Cloudflare 기본 동작). `board.html?id=…` 링크도 id 유지됨
+  - 실제 흐름 시험: 로그인 → 보드 만들기 → 카드 붙이기 → **다른 탭에 실시간 반영** → 주인이 지우기 → 다른 탭에서도 사라짐 → 없는 보드 안내 → 로그아웃, 콘솔 오류 0개 (시험 데이터는 지움)
+  - `[사용자]` 휴대폰 확인은 4단계에서
+- [x] 설정 파일 커밋 → push
 - [ ] (선택) `[사용자]` Cloudflare 대시보드에서 **GitHub 레포 연결**(Workers Builds) → 이후 push만 하면 자동 배포
 
 ## 3단계 — Supabase 연결(같이 쓰기)
 
+> **방식: Supabase 공식 플러그인.** 가입과 연결 허용만 직접 하고, 프로젝트 만들기부터 테이블·보안 규칙·키 가져오기까지는 Claude가 플러그인으로 해요.
+
 ### 준비
-- [ ] `[사용자]` **Supabase 가입 또는 로그인**(GitHub 계정으로 로그인 가능)
-- [ ] `[사용자]` **새 프로젝트 만들기** — 이름 `moa-board`, 지역 Seoul 또는 Tokyo, **DB 비밀번호는 직접 정해서 따로 보관**(Claude에게 알려 주지 마세요)
-- [ ] 프로젝트 **URL**과 **anon(public) 키** 가져오기
-- [ ] **service_role 키는 절대 코드에 넣지 않는다**(모든 보안 규칙을 무시하는 관리자 키)
+- [x] **Supabase 플러그인 설치** — Claude가 명령어로 설치: `claude plugin install supabase@claude-plugins-official` (Supabase 공식, 0.1.16)
+- [x] **Supabase 로그인 확인** — Aside(Jenny 프로필)에서 이미 로그인돼 있음. 조직 「kimjh0510's Org」(무료 요금제, 기존 프로젝트 1개)
+- [x] `[사용자]` **플러그인 연결 허용(MCP 인증)** — 처음 한 번(`/mcp` → supabase → Authorize)
+- [x] 플러그인 연결 확인: 조직 「kimjh0510's Org」, 기존 프로젝트 1개(`todolevelup`, 일시 정지 상태)가 보임
 
-### 데이터베이스
-- [ ] `boards` 테이블: `id`, `owner`, `title`, `description`, `created_at`
-- [ ] `cards` 테이블: `id`, `board_id`, `author_name`, `content`, `color`, `image_url`, `created_at`
-- [ ] `cards`의 Realtime 켜기
-- [ ] 사진용 Storage 버킷 만들기
+### 프로젝트 만들기 (Claude)
+- [x] 비용 확인: 조직은 무료 요금제(free)이고, 플러그인이 비용 확인 없이 만들었어요 = **0원**
+- [x] 새 프로젝트 만들기 — 이름 `moa-board`, 지역 Seoul(ap-northeast-2), 프로젝트 ID `zojbyetagicrqdjegnnj`
+- [x] 프로젝트 준비 완료 — 상태 `ACTIVE_HEALTHY`(바로 준비됨), Postgres 17
+- [x] 프로젝트 **URL**과 **공개 키** 가져오기 — 공개용 키라 코드에 넣어도 돼요(보안은 RLS가 맡아요)
+  - URL: `https://zojbyetagicrqdjegnnj.supabase.co`
+  - 공개 키(publishable, 새 방식·권장): `sb_publishable_qfyYvfwznUD0frUHU30hmQ_YckFOibr`
+  - (예전 방식 anon 키도 있지만 새 방식 키를 써요)
+- [x] **service_role 키는 가져오지도, 코드에 넣지도 않는다** — 가져오지 않았어요(플러그인도 공개 키만 줘요)
+- [x] Aside(Jenny 프로필)에서 Supabase 대시보드의 새 프로젝트 화면을 열어 둠
+- 참고: 기존 프로젝트 `todolevelup`은 일시 정지 상태 그대로 둠
 
-### 보안 규칙(RLS) — 가장 중요
-- [ ] 모든 테이블에서 RLS 켜기
-- [ ] `boards`: 누구나 읽기 / 로그인한 사람만 만들기(owner = 본인) / 주인만 수정·삭제
-- [ ] `cards`: 누구나 읽기, 누구나 붙이기 / **삭제는 보드 주인만**
-- [ ] Storage: 누구나 읽기, 업로드는 이미지만, 크기 제한
-- [ ] 확인: 로그아웃 상태에서 남의 카드 삭제를 시도하면 **실패**한다
+### 데이터베이스 (Claude, 플러그인으로 실행)
+- [x] 테이블과 보안 규칙 SQL은 레포에도 파일로 남기기(`supabase/schema.sql`) — Supabase에는 migration `moa_board_schema`로 적용
+- [x] `boards` 테이블: `id`, `owner`, `title`(1~60자), `description`(200자 이하), `created_at`
+- [x] `cards` 테이블: `id`, `board_id`, `author_name`(1~20자), `content`(1~1000자), `color`(6가지 중 하나), `image_url`, `created_at`
+  - 글자 수 제한을 DB에도 걸어서, 화면을 거치지 않고 보내도 막혀요
+  - 보드를 지우면 그 보드의 카드도 함께 지워져요
+- [x] `cards`의 Realtime 켜기
+  - 참고: 카드 지우기 알림은 보드별로 거를 수 없고 카드 id만 와요 → 코드에서 id로 찾아 화면에서 지우기
+- [x] 사진용 Storage 버킷 `card-images` 만들기 — 공개, 2MB 이하, jpeg·png·webp·gif만
+
+### 보안 규칙(RLS) — 가장 중요 (Claude가 설정하고, 보안 점검 도구로도 확인)
+- [x] 모든 테이블에서 RLS 켜기 + 접근 권한(grant)도 필요한 것만 주기
+- [x] `boards`: 누구나 읽기 / 로그인한 사람만 만들기(owner = 본인) / 주인만 수정·삭제
+- [x] `cards`: 누구나 읽기, 누구나 붙이기 / **삭제는 보드 주인만** / 고치기는 아무도 못 함
+- [x] Storage: 누구나 읽기(공개 버킷), 업로드는 `card-images` 버킷에만, 이미지만, 2MB 이하
+- [x] 확인: 보안 점검 도구(Security Advisor) **문제 0건**
+- [x] 확인: 직접 시험 10가지 모두 예상대로 (시험 데이터는 모두 되돌림)
+  - 주인 보드 만들기 ✅ / 주인 사칭 보드 만들기 ❌막힘 / 손님 보드 만들기 ❌막힘
+  - 손님 카드 붙이기·읽기 ✅ / 손님 카드 지우기·고치기 ❌막힘
+  - 다른 사용자가 남의 보드 카드 지우기·보드 고치기 → 0건 / 주인 카드 지우기 ✅
+- 알아 둘 점(선택해서 나중에 보완):
+  - 보드 목록 전체를 API로 훑어볼 수 있어요(보드 id를 몰라도). 보드 내용은 원래 링크로 공유하는 공개 정보라 지금은 그대로 둬요
+  - 카드를 지워도 올린 사진 파일은 저장소에 남아요
+  - 사진을 누구나 올릴 수 있어서, 남용되면 업로드 횟수 제한을 추가해야 해요
 
 ### 코드 바꾸기
-- [ ] Supabase JS 라이브러리 불러오기
-- [ ] `app.js` 함수를 같은 이름으로 Supabase 호출로 바꾸기(`signUp`, `signIn`, `signOut`, `currentUser`, `listMyBoards`, `createBoard`, `getBoard`, `listCards`, `addCard`, `deleteCard`)
-- [ ] 함수가 `async`가 되므로 부르는 곳에 `await` 붙이기
-- [ ] 사진은 Storage에 올리고 `image_url`만 저장
-- [ ] `board.html`의 `storage` 이벤트를 Realtime 구독으로 바꾸기
-- [ ] 「이 브라우저에만 저장됩니다」 안내(`showSetupNotice`) 지우기, README 고치기
-- [ ] 글자 수와 사진 크기 제한
-- [ ] 커밋 → push → 다시 배포
+- [x] Supabase JS 라이브러리 불러오기 — 4개 페이지에 `supabase-js@2.120.1`(버전 고정 + 무결성 해시)
+- [x] `app.js` 함수를 같은 이름으로 Supabase 호출로 바꾸기(`signUp`, `signIn`, `signOut`, `currentUser`, `listMyBoards`, `createBoard`, `getBoard`, `listCards`, `addCard`, `deleteCard`) + 실시간 구독 `subscribeCards` 추가
+- [x] 함수가 `async`가 되므로 부르는 곳에 `await` 붙이기(login·dashboard·board)
+- [x] 사진은 Storage에 올리고 `image_url`만 저장(사진은 800px로 줄인 JPEG)
+- [x] `board.html`의 `storage` 이벤트를 Realtime 구독으로 바꾸기 — 「실시간」 표시등이 연결 상태를 보여 줌
+- [x] 「이 브라우저에만 저장됩니다」 안내(`showSetupNotice`) 지우기, README 고치기
+- [x] 글자 수와 사진 크기 제한 — 화면 + DB 양쪽(사진 2MB)
+- [x] 로컬 + 실제 Supabase로 시험(Aside): 로그인 → 보드 만들기 → 사진 카드 붙이기 → **다른 탭에 새로고침 없이 나타남** → 주인이 지우기 → 다른 탭에서도 사라짐 → 없는 보드 안내 → 로그아웃, 콘솔 오류 0개
+  - 시험 계정·보드·카드는 지움. 시험 사진 1장(아주 작은 보라색 그림)은 SQL로 못 지워서 저장소에 남아 있음
+- [ ] `[사용자]` **가입 확인 메일 켜기/끄기 정하기** — 지금은 Supabase 기본값(켜짐): 가입하면 메일 링크를 눌러야 로그인돼요. 코드는 둘 다 처리해요
+  - 참고: Supabase 기본 메일 발송은 **조직 멤버 이메일로만** 보내져서, 켜 둔 채로는 다른 사람이 가입하기 어려워요
+- [ ] Supabase 로그인 설정에 배포 주소 등록(Site URL·Redirect URL) — 배포 주소가 정해진 뒤
+- [x] 커밋 → push → 다시 배포 — Supabase 연결 코드가 첫 Cloudflare 배포에 함께 들어감
 
 ## 4단계 — 실제로 같이 써 보기(최종 확인)
 
@@ -108,13 +147,16 @@
 | | Wrangler 설치, Git 이름·이메일 설정 | Claude | [x] |
 | | Aside Claude 다시 로그인 | 사용자 | [x] |
 | | Cloudflare 가입·로그인, Wrangler 권한 허용 | 사용자 | [x] |
-| **1. GitHub** | 로컬 점검 → 커밋 → push | Claude | [ ] |
-| **2. Cloudflare** | `wrangler.jsonc` 만들기 → `wrangler deploy` | Claude | [ ] |
-| | workers.dev 서브도메인 이름 정하기(처음 한 번) | 사용자 | [ ] |
-| | PC·휴대폰에서 배포 주소 열기 | Claude | [ ] |
-| **3. Supabase** | 가입, 프로젝트 만들기(DB 비밀번호는 직접 보관) | 사용자 | [ ] |
-| | 테이블·RLS·Storage·Realtime 설정 | Claude | [ ] |
-| | `app.js`를 Supabase로 바꾸기 → 다시 배포 | Claude | [ ] |
+| **1. GitHub** | 로컬 점검 → 커밋 → push | Claude | [x] |
+| **2. Cloudflare** | `wrangler.jsonc` 만들기 → `wrangler deploy` | Claude | [x] |
+| | workers.dev 서브도메인 이름 정하기(처음 한 번) | 사용자 | [x] |
+| | 배포 주소 열어 확인 (https://moa-board.jennycomst-49b.workers.dev) | Claude | [x] |
+| **3. Supabase** | 플러그인 설치, 가입·로그인, 플러그인 연결 허용 | 사용자 + Claude | [x] |
+| | 비용 0원 확인 → 프로젝트 만들기 → URL·공개 키 가져오기 | Claude | [x] |
+| | 테이블·RLS·Storage·Realtime 설정 | Claude | [x] |
+| | `app.js`를 Supabase로 바꾸기 + 시험 | Claude | [x] |
+| | 가입 확인 메일 켜기/끄기 정하기 | 사용자 | [ ] |
+| | 커밋 → push → 다시 배포 | Claude | [x] |
 | **4. 최종 확인** | PC와 휴대폰으로 같이 쓰기 시험 | 사용자 + Claude | [ ] |
 
 > 2단계까지 하면 **화면만 공유**되고, 3단계까지 해야 **데이터가 공유**됩니다.
