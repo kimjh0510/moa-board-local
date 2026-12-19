@@ -117,14 +117,32 @@
 - [x] 글자 수와 사진 크기 제한 — 화면 + DB 양쪽(사진 2MB)
 - [x] 로컬 + 실제 Supabase로 시험(Aside): 로그인 → 보드 만들기 → 사진 카드 붙이기 → **다른 탭에 새로고침 없이 나타남** → 주인이 지우기 → 다른 탭에서도 사라짐 → 없는 보드 안내 → 로그아웃, 콘솔 오류 0개
   - 시험 계정·보드·카드는 지움. 시험 사진 1장(아주 작은 보라색 그림)은 SQL로 못 지워서 저장소에 남아 있음
-- [ ] `[사용자]` **가입 확인 메일 켜기/끄기 정하기** — 지금은 Supabase 기본값(켜짐): 가입하면 메일 링크를 눌러야 로그인돼요. 코드는 둘 다 처리해요
+- [x] `[사용자]` **가입 확인 메일 켜기/끄기 정하기** → **켜 둔 채로 둠**(2026-12-19 결정). 가입하면 메일 링크를 눌러야 로그인돼요. 필요해지면 아래 위치에서 끄면 돼요
+  - 영향: 카드를 붙이는 손님은 가입이 필요 없어서 영향 없음. 보드를 만들 사람만 확인 메일을 받아야 함
   - 참고: Supabase 기본 메일 발송은 **조직 멤버 이메일로만** 보내져서, 켜 둔 채로는 다른 사람이 가입하기 어려워요
-- [ ] Supabase 로그인 설정에 배포 주소 등록(Site URL·Redirect URL) — 배포 주소가 정해진 뒤
+  - 위치: Authentication → **Sign In / Providers** 페이지(Email 패널이 아니라 그 뒤 페이지) → 맨 위 **User Signups** 칸의 네 번째 줄 **Confirm email** → 오른쪽 스위치 → 칸 아래 **Save changes**
+  - 주의: 오른쪽 아래 「We've updated our Terms of Service」 알림 창이 스위치를 가리고 있으면 그 창의 **×**로 닫기
+- [x] `[사용자]` **Supabase 로그인 설정에 배포 주소 등록**(Site URL·Redirect URL) — 확인: Site URL `https://moa-board.jennycomst-49b.workers.dev`, Redirect URL 1개 `https://moa-board.jennycomst-49b.workers.dev/**`, 저장됨
+  - Claude가 세 가지 방법으로 시도했지만 막힘
+    - Aside 에이전트: Jenny 프로필에서 Claude 로그인이 만료돼 있음
+    - 화면 직접 입력: 다른 프로그램 창이 Aside 창을 덮고 있어서 입력 불가
+    - Aside 직접 조작(REPL): 항상 시크릿 창이라 Supabase에 로그인돼 있지 않음(로그인 입력은 Claude가 하면 안 되는 일)
+    - Supabase 플러그인에는 로그인 설정을 바꾸는 기능이 없음
+  - 화면: Aside(Jenny)에 열어 둔 Supabase **Authentication → URL Configuration**
+  - 할 일 ①: **Site URL** 칸의 `http://localhost:3000`을 지우고 `https://moa-board.jennycomst-49b.workers.dev` 입력 → 그 칸의 **Save**
+  - 할 일 ②: 아래 **Redirect URLs**에서 **Add URL** → `https://moa-board.jennycomst-49b.workers.dev/**` 입력 → 저장
+  - 왜: 가입 확인 메일·비밀번호 재설정 메일의 링크가 이 주소로 돌아오게 하는 설정이에요
 - [x] 커밋 → push → 다시 배포 — Supabase 연결 코드가 첫 Cloudflare 배포에 함께 들어감
 
 ## 4단계 — 실제로 같이 써 보기(최종 확인)
 
-- [ ] PC에서 가입·로그인 → 보드 만들기 → 링크 복사
+> 가입·로그인은 내 이메일·비밀번호가 필요해서 직접 해야 해요. Claude는 화면을 열고, 결과를 DB에서 확인해요.
+
+- [ ] `[사용자]` **PC에서 가입** — Aside에 열어 둔 사이트 로그인 화면 → **회원가입** 탭 → 내 이메일·비밀번호(6자 이상) → 가입하기
+  - 확인 메일이 켜져 있어서 「가입 확인 메일을 보냈습니다」가 떠요 → 메일함에서 Supabase 메일의 링크 클릭 → 사이트로 돌아와 자동 로그인(내 보드 화면)
+  - 메일이 안 오면: Supabase 기본 메일은 조직 멤버 주소로만 갈 수 있어요 → Claude에게 알려 주기(확인 메일 끄기 또는 다른 방법)
+- [ ] `[사용자]` 보드 만들기 → 「링크 복사」
+- [ ] Claude: DB에서 보드가 생겼는지 확인, 휴대폰으로 열 링크(QR 코드) 준비
 - [ ] `[사용자]` **휴대폰**(로그인하지 않은 상태)으로 링크 열기 → 같은 보드가 보인다
 - [ ] `[사용자]` 휴대폰에서 카드 붙이기(글 + 사진) → PC에 **새로고침 없이** 나타난다
 - [ ] PC(보드 주인)에서 카드 지우기 → 휴대폰에서도 사라진다
@@ -155,7 +173,8 @@
 | | 비용 0원 확인 → 프로젝트 만들기 → URL·공개 키 가져오기 | Claude | [x] |
 | | 테이블·RLS·Storage·Realtime 설정 | Claude | [x] |
 | | `app.js`를 Supabase로 바꾸기 + 시험 | Claude | [x] |
-| | 가입 확인 메일 켜기/끄기 정하기 | 사용자 | [ ] |
+| | 가입 확인 메일 켜기/끄기 정하기 → 켜 둠 | 사용자 | [x] |
+| | Supabase에 배포 주소 등록(Site URL·Redirect URL) | 사용자 | [x] |
 | | 커밋 → push → 다시 배포 | Claude | [x] |
 | **4. 최종 확인** | PC와 휴대폰으로 같이 쓰기 시험 | 사용자 + Claude | [ ] |
 
