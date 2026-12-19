@@ -161,7 +161,24 @@
 
 ## 운영하면서 챙길 것
 - [ ] 수정 흐름: 로컬 확인 → commit → push → 배포(자동 배포를 연결했다면 push만)
-- [ ] Cloudflare·Supabase 무료 요금제의 한도와, Supabase를 오래 안 쓰면 일시 정지되는지를 요금제 페이지에서 확인
+- [x] Cloudflare·Supabase 무료 요금제의 한도와, Supabase를 오래 안 쓰면 일시 정지되는지를 요금제 페이지에서 확인 (2026-12-19, 공식 문서 기준 — 바뀔 수 있음)
+
+  | 항목 | 무료 한도 | 모아보드 지금 | 판단 |
+  |---|---|---|---|
+  | Cloudflare 정적 파일 요청 | **무제한** (Worker 코드를 실행하는 요청만 하루 10만 회 제한) | 정적 파일만 있음(Worker 코드 없음) | 걱정 없음 |
+  | Cloudflare 파일 수 | 버전당 2만 개, 파일당 25MiB | 6개 | 걱정 없음 |
+  | Supabase DB 크기 | 500MB | 12MB(대부분 기본 시스템 테이블) | 걱정 없음 |
+  | Supabase 사진 저장소 | 1GB | 768바이트(시험 사진 1장) | 사진 1장 약 0.1MB → 약 1만 장 |
+  | Supabase 내보내기 트래픽(egress) | 월 5GB(+캐시 5GB), 조직 전체 | 거의 0 | 사진 많은 보드를 여러 명이 자주 보면 가장 먼저 닿는 한도 |
+  | 가입자(MAU) | 월 5만 명 | 1명 | 걱정 없음 |
+  | 실시간 동시 연결 | 200개 | 보드 화면을 연 사람 수만큼 | 한 수업(수십 명)은 충분 |
+  | 실시간 메시지 | 월 200만 개, 초당 100개 | 거의 0 | 걱정 없음 |
+  | 무료 프로젝트 수 | 켜 둔 것 2개(일시 정지된 건 안 셈) | moa-board 1개 켜짐, todolevelup 정지 | 여유 있음 |
+  | **일시 정지** | **1주일 동안 사용이 없으면 자동 정지**, 정지 후 90일 안에 복구 가능 | — | **가장 주의할 점** |
+
+  - 일시 정지되면: 사이트(Cloudflare)는 열리지만 보드·카드를 못 불러와요("보드를 찾을 수 없습니다" 또는 오류). → Supabase 대시보드에서 프로젝트를 열고 **Restore** 누르면 몇 분 뒤 다시 동작
+  - 무료 요금제는 한도를 넘어도 **요금이 청구되지 않고** 알림 메일 후 사용이 제한돼요
+  - 출처: [Cloudflare Workers 한도](https://developers.cloudflare.com/workers/platform/limits/), [정적 파일 요금·한도](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/), [Supabase 요금](https://supabase.com/pricing), [Supabase 결제 안내](https://supabase.com/docs/guides/platform/billing-on-supabase), [Supabase Realtime 한도](https://supabase.com/docs/guides/realtime/limits)
 - [ ] 중요한 보드는 가끔 Supabase에서 데이터 백업
 - [ ] (선택) 나만의 도메인 연결
 
